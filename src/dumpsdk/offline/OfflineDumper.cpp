@@ -158,7 +158,7 @@ bool DumpIl2CppOfflineCollect(
 
     DumpSdkLog(DumpSdkLogLevel::Info, "[Il2CppOffline] stage=collect");
     RegistrationInitResult registration{};
-    if (!Collect(pe,
+    if (!Collect(mem, pe,
         metadataBytes.data(),
         metadataBytes.size(),
         scan.metaBase,
@@ -212,13 +212,17 @@ bool DumpIl2CppOfflineCollect(
 
     PeImage snapshot;
     DumpSdkLog(DumpSdkLogLevel::Info, "[Il2CppOffline] stage=snapshot");
-    if (!snapshot.LoadFromModuleRange(moduleBase, moduleSize, error))
+    std::vector<std::uint8_t> moduleBytes(moduleSize);
+    if (!mem.Read(moduleBase, moduleBytes.data(), moduleBytes.size()))
     {
+        error = "failed to read module snapshot through memory accessor";
         DumpSdkLog(
             DumpSdkLogLevel::Error,
             "[Il2CppOffline] module snapshot failed: " + error);
         return false;
     }
+    snapshot.Load(moduleBytes.data(), moduleBytes.size());
+    snapshot.LoadFromMemory(moduleBase);
     return DumpIl2CppOfflineCollect(
         mem,
         snapshot,

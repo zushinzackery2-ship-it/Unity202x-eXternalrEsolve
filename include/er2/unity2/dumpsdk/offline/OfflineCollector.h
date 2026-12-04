@@ -10,6 +10,7 @@ namespace er2
 
 struct RegistrationInitResult;
 class PeImage;
+class IMemoryAccessor;
 
 bool Collect(
     std::uintptr_t moduleBase,
@@ -22,6 +23,7 @@ bool Collect(
     RegistrationInitResult* registrationOut = nullptr);
 
 bool Collect(
+    const IMemoryAccessor& memory,
     const PeImage& pe,
     const uint8_t* metaBytes,
     size_t metaSize,

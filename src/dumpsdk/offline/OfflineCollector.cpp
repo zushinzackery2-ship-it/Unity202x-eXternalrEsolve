@@ -35,6 +35,7 @@ int CountMethodsForSearch(const Metadata& metadata)
 }
 
 bool TryFindRegistrationsWithEr2(
+    const IMemoryAccessor& memory,
     uintptr_t moduleBase,
     uint32_t moduleSize,
     uintptr_t metadataBase,
@@ -48,7 +49,6 @@ bool TryFindRegistrationsWithEr2(
         return false;
     }
 
-    LocalMemoryAccessor memory;
     Il2CppRegs registrations{};
     const bool found = FindIl2CppRegistrations(
         memory,
@@ -93,7 +93,9 @@ bool Collect(
         return false;
     }
 
+    LocalMemoryAccessor memory;
     return Collect(
+        memory,
         pe,
         metaBytes,
         metaSize,
@@ -104,6 +106,7 @@ bool Collect(
 }
 
 bool Collect(
+    const IMemoryAccessor& memory,
     const PeImage& pe,
     const uint8_t* metaBytes,
     size_t metaSize,
@@ -154,6 +157,7 @@ bool Collect(
     uintptr_t metadataRegistration = 0;
     bool ready = false;
     if (TryFindRegistrationsWithEr2(
+            memory,
             moduleBase,
             moduleSize,
             metaBase,
