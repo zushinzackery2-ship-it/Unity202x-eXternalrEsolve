@@ -6,10 +6,17 @@
 #include <Windows.h>
 #include <cstdint>
 #include <string>
+#include <span>
 #include <vector>
 
 namespace er2
 {
+
+struct PeMemoryRange
+{
+    std::uint32_t rva = 0;
+    std::uint32_t size = 0;
+};
 
 class PeImage : public BinaryStream
 {
@@ -21,6 +28,9 @@ public:
     void Load(const uint8_t* base, size_t size);
 
     void LoadFromMemory(uint64_t base);
+
+    // Clip loaded section views so native scanners cannot cross uncaptured pages.
+    void RestrictToCapturedRanges(std::span<const PeMemoryRange> ranges);
 
     bool LoadFromModuleSnapshot(HMODULE module, std::string& error);
 
